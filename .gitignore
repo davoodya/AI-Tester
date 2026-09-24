@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+build/
+dist/
+*.spec.bak
+*.py[cod]
+config.json
+test-log.txt
+ai-tester.db
+ai-tester.db-*
+*.sqlite
+*.sqlite3
