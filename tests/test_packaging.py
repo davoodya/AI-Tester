@@ -34,16 +34,32 @@ def test_spec_builds_two_executables_with_correct_console_modes() -> None:
     assert "collect_all(\"PySide6\")" in source
     assert 'excludes=["PySide6"' in source
     assert "upx=False" in source
+    assert 'icon="icon/brain.ico"' in source
+    # The GUI bundle must carry both the taskbar icon and the About-pane logo,
+    # otherwise the logo silently disappears from the packaged app.
+    assert '("icon/brain.ico", "icon")' in source
+    assert '("icon/YakuzaCyberSecLogo.png", "icon")' in source
+    assert 'app.setWindowIcon' in read("ai_tester/gui.py")
+    assert 'window.setWindowIcon' in read("ai_tester/gui.py")
     assert '["launcher.py"]' in source
     assert '["cli_launcher.py"]' in source
 
 
 def test_build_inputs_are_pinned_and_documented() -> None:
     assert "pyinstaller==" in read("requirements-build.txt")
+    assert "Pillow==" not in read("requirements-build.txt")
     assert "PySide6" in read("requirements-gui.txt")
     windows_docs = read("docs/WINDOWS_BUILD.md")
+    assert "Build both executables on Windows" in windows_docs
     assert "ai-tester.exe" in windows_docs
     assert "ai-tester-cli.exe" in windows_docs
+    assert "brain.ico" in windows_docs
+    assert "blskull_heart_40px.png" in windows_docs
+    assert "brain.ico" in read("CHEATSHEET.md")
+    assert "full-page History" in read("CHEATSHEET.md") or "History pane" in read("CHEATSHEET.md")
+    assert "Navbar" in read("CHEATSHEET.md") or "navbar" in read("CHEATSHEET.md")
+    assert "Customization" in read("CHEATSHEET.md")
+    assert "ai_tester/settings.py" in read("CHEATSHEET.md")
     assert "portable-folder" in windows_docs
     assert "build-windows.ps1" in windows_docs
 

@@ -1,8 +1,13 @@
 .venv/
+.scratch/
+.venv-windows/
+AI-Tester-EXE-Archives/
+build/
+build_new/
+dist/
+mattpocock/
 __pycache__/
 .pytest_cache/
-build/
-dist/
 *.spec.bak
 *.py[cod]
 config.json

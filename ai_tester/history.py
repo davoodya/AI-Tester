@@ -74,6 +74,20 @@ class HistoryStore:
         )
         return connection
 
+    def _read_connection(self) -> sqlite3.Connection | None:
+        """Open the store for reading, tolerating a damaged database.
+
+        A GUI must never die because its history file is corrupt, locked by
+        another process, or written by an incompatible version. ``CREATE TABLE
+        IF NOT EXISTS`` only guards a *missing* table, so a pre-existing table
+        with a different shape still raises on the subsequent query. Callers use
+        this to degrade to an empty history instead of crashing at startup.
+        """
+        try:
+            return self._connect()
+        except (sqlite3.Error, OSError):
+            return None
+
     @staticmethod
     def _request_values(request: TestRequest) -> tuple[Any, ...]:
         return (
@@ -94,7 +108,11 @@ class HistoryStore:
         )
 
     def save_run(self, request: TestRequest, results: list[Result]) -> list[int]:
-        """Persist one row per turn result and return the new row IDs."""
+        """Persist one row per turn result and return the new row IDs.
+
+        Raises on a genuinely unwritable store so callers can report the
+        failure; read paths degrade to empty instead (see ``_read_connection``).
+        """
         created_at = datetime.now(timezone.utc).isoformat()
         messages = parse_items(request.message)
         if not messages:
@@ -209,22 +227,55 @@ class HistoryStore:
 
     def rows(self, *, newest_first: bool = True) -> list[HistoryRow]:
         order = "DESC" if newest_first else "ASC"
-        with self._connect() as connection:
-            rows = connection.execute(
-                f"SELECT * FROM history ORDER BY created_at {order}, id {order}"
-            ).fetchall()
-        return [self._row_to_record(row) for row in rows]
+        connection = self._read_connection()
+        if connection is None:
+            return []
+        try:
+            with connection:
+                raw_rows = connection.execute(
+                    f"SELECT * FROM history ORDER BY created_at {order}, id {order}"
+                ).fetchall()
+        except sqlite3.Error:
+            # A damaged or schema-incompatible database must not crash the GUI.
+            return []
+        records: list[HistoryRow] = []
+        for row in raw_rows:
+            try:
+                records.append(self._row_to_record(row))
+            except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+                # Skip individual malformed rows rather than losing the whole list.
+                continue
+        return records
 
     def delete(self, row_id: int) -> bool:
         """Delete one history row without affecting any other row."""
-        with self._connect() as connection:
-            cursor = connection.execute("DELETE FROM history WHERE id = ?", (row_id,))
-            return cursor.rowcount > 0
+        connection = self._read_connection()
+        if connection is None:
+            return False
+        try:
+            with connection:
+                cursor = connection.execute("DELETE FROM history WHERE id = ?", (row_id,))
+                return cursor.rowcount > 0
+        except sqlite3.Error:
+            return False
 
     def _record_by_id(self, row_id: int) -> HistoryRow | None:
-        with self._connect() as connection:
-            row = connection.execute("SELECT * FROM history WHERE id = ?", (row_id,)).fetchone()
-        return self._row_to_record(row) if row is not None else None
+        connection = self._read_connection()
+        if connection is None:
+            return None
+        try:
+            with connection:
+                row = connection.execute(
+                    "SELECT * FROM history WHERE id = ?", (row_id,)
+                ).fetchone()
+        except sqlite3.Error:
+            return None
+        if row is None:
+            return None
+        try:
+            return self._row_to_record(row)
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+            return None
 
     def document(self, row_id: int) -> dict[str, Any] | None:
         """Serialize one history row through the shared run document contract."""
@@ -242,8 +293,5 @@ class HistoryStore:
         return self.request_by_id(row_id)
 
     def latest_request(self) -> TestRequest | None:
-        with self._connect() as connection:
-            row = connection.execute(
-                "SELECT * FROM history ORDER BY created_at DESC, id DESC LIMIT 1"
-            ).fetchone()
-        return self._row_to_record(row).request if row is not None else None
+        records = self.rows()
+        return records[0].request if records else None

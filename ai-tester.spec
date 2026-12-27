@@ -30,6 +30,7 @@ cli_exe = EXE(
     cli_a.datas,
     [],
     name="ai-tester-cli",
+    icon="icon/brain.ico",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -43,7 +44,11 @@ gui_a = Analysis(
     ["launcher.py"],
     pathex=["."],
     binaries=pyside_binaries,
-    datas=pyside_datas,
+    datas=pyside_datas + [
+        ("icon/brain.ico", "icon"),
+        # About-pane logo: must ship or the logo silently disappears in the EXE.
+        ("icon/YakuzaCyberSecLogo.png", "icon"),
+    ],
     hiddenimports=pyside_hiddenimports,
     hookspath=[],
     hooksconfig={},
@@ -59,6 +64,7 @@ gui_exe = EXE(
     gui_a.datas,
     [],
     name="ai-tester",
+    icon="icon/brain.ico",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

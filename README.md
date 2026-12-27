@@ -12,12 +12,24 @@ uv pip install --python .venv/bin/python -r requirements-gui.txt
 python -m ai_tester
 ```
 
+For the complete usage, flags, build, portable fallback, file map, and review checklist, see
+[`CHEATSHEET.md`](CHEATSHEET.md). The latest GUI refinement report is in
+[`docs/UI-IMPROVEMENTS.md`](docs/UI-IMPROVEMENTS.md).
+
 Running without CLI arguments opens the GUI; supplying arguments keeps the CLI behaviour.
 Use the CLI for a run:
 
 ```text
 python -m ai_tester -t 1 -u https://provider.example/v1 -k SECRET -m model -M "hello"
 ```
+
+On Windows, build both icon-bearing executables with:
+
+```text
+.\\build-windows.ps1
+```
+
+Outputs: `dist\\ai-tester.exe` and `dist\\ai-tester-cli.exe`.
 
 Useful history/model commands:
 

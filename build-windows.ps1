@@ -11,6 +11,9 @@ if (-not (Test-Path $Python)) {
 }
 
 & $Python -m pip install -r requirements.txt -r requirements-gui.txt -r requirements-build.txt
+if (-not (Test-Path "icon\\brain.ico")) {
+    throw "Windows icon asset not found: icon\\brain.ico"
+}
 & $Python -m PyInstaller --clean --noconfirm ai-tester.spec
 
 Write-Host "Built artifacts:"

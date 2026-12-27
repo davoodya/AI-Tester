@@ -7,8 +7,20 @@ from .export import (
     write_csv,
     write_json,
 )
-from .gui import aggregate_results, is_persian, render_results, result_html, token_text
+from .gui import (
+    aggregate_results,
+    build_stylesheet,
+    is_persian,
+    readable_palette,
+    render_results,
+    response_css,
+    result_card_css,
+    result_card_html,
+    result_html,
+    token_text,
+)
 from .history import HistoryStore, HistoryRow
+from .settings import UiSettings, load_settings, save_settings, settings_path
 from .engine import (
     ModelListResult,
     Result,
@@ -36,16 +48,25 @@ __all__ = [
     "Usage",
     "aggregate_results",
     "build_document",
+    "build_stylesheet",
+    "UiSettings",
     "is_persian",
     "json_text",
     "list_models",
+    "load_settings",
     "normalize_compatibility",
     "parse_items",
+    "readable_palette",
     "render_results",
+    "response_css",
+    "result_card_css",
+    "result_card_html",
     "result_document",
     "result_html",
     "run",
     "run_matrix",
+    "save_settings",
+    "settings_path",
     "token_text",
     "write_csv",
     "write_json",

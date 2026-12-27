@@ -12,6 +12,11 @@ The script installs the pinned runtime/build requirements and runs the committed
 - `ai-tester.exe` — GUI when launched with no arguments; CLI when arguments are supplied.
 - `ai-tester-cli.exe` — CLI only; it never opens a GUI window.
 
+The committed `icon/brain.ico` is the canonical Windows application icon. It is applied to both
+executables and bundled into the GUI executable so Qt can use it for the application icon, taskbar,
+and title bar. `icon/blskull_heart_40px.png` is retained as the original artwork reference; the
+optional `tools/convert_icon.py` converter is not required for the Windows build.
+
 The GUI executable explicitly collects PySide6/Qt platform and style plugins. The CLI
 entry point excludes PySide6 and Qt modules.
 
